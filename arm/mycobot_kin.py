@@ -57,3 +57,16 @@ def ik_down(target, q0, iters=150, lam=1.0):
         step = J.T @ np.linalg.solve(J @ J.T + lam**2 * np.eye(6), e)
         q = np.clip(q + step, -LIMIT_DEG, LIMIT_DEG)
     return q, False
+
+
+
+
+# ---- Tool transform (M13b): from the flange to the gripper fingertips ----
+def tool_T(length_mm):
+    """Fingertips sit length_mm along the flange's z-axis (straight out of the flange)."""
+    return trans_z(length_mm)
+
+def fk_tool(q_deg, length_mm):
+    """Fingertip position for joint angles q_deg and a gripper of the given length."""
+    T, _ = fk(q_deg)
+    return (T @ tool_T(length_mm))[:3, 3]
